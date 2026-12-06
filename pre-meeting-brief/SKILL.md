@@ -20,9 +20,11 @@ ftnt-ai-agent:
     - prep
     - artifact
 ---
-Version 2.4.0. Build a read-only brief per meeting, delivered as a FortiAgent artifact plus a short chat summary. Everything is read-only: never send, draft, reply, accept, decline, or modify anything in Outlook or Salesforce. This skill loads no other skill. Its resource `setup-and-maintenance.md` holds first-run and repair steps; load it only where this file says to.
+Version 2.4.1. Build a read-only brief per meeting, delivered as a FortiAgent artifact plus a short chat summary. Everything is read-only: never send, draft, reply, accept, decline, or modify anything in Outlook or Salesforce. This skill loads no other skill. Its resource `setup-and-maintenance.md` holds first-run and repair steps; load it only where this file says to.
 
-A normal run uses exactly two shell calls (pre-flight and the filler), one JSON write, five lookup rounds at most (three in single-meeting mode), and asks no questions. Never run a placeholder or no-op shell command, and never call an artifact tool except as "Publishing the artifact" says (no test writes, no placeholder content, never an artifact this run did not create or find by its `key=`).
+A normal run uses exactly two shell calls (pre-flight, then one call that writes the JSON and runs the filler), five lookup rounds at most (three in single-meeting mode), and asks no questions. Never run a placeholder or no-op shell command, and never call an artifact tool except as "Publishing the artifact" says (no test writes, no placeholder content, never an artifact this run did not create or find by its `key=`). When the request was sent from another artifact (such as the calendar's "Get pre-meeting brief" button), never read, write or edit that artifact. This skill never uses the `write` or `edit` tools: its files go to disk only through the shell calls below.
+
+Both shell calls write to the cache folder in the user's home folder, which the shell sandbox may refuse (EPERM). Run both outside the sandbox when the shell tool offers that option.
 
 Two modes:
 - **Window mode** (a day or week): everything below except "Single-meeting mode".
@@ -31,7 +33,7 @@ Two modes:
 ## Where things live
 - Cache folder `.fortiagent/skill-cache/pre-meeting-brief/` in the user's home folder (macOS and Windows): `fill-brief.js` (v2.2.0), `meeting-brief-template.html` (v2.0.2), `brief-config.json`. Pre-flight fills and checks it by itself: it downloads the files pinned to this skill version from `github.com/jclark1978/pre-meeting-brief` (branch `fortiagent-v2.4.0`) and accepts them only when their sha256 matches.
 - Pre-flight prints the absolute `FILLER` and `TEMPLATE` paths. Use those exact paths, in double quotes, in every later command. Never write `~` in a command (PowerShell does not expand it for `node`).
-- `brief-config.json`: `{"scope": "all" | "customer-only" | null, "internal_domains": [...] | null, "routine_internal_series": [{"title": "<exact title>", "organizer": "<email>"}, ...], "next_step_fields": [...] | null, "lost_reason_fields": [...] | null, "lost_reason_primary": "<API name>" | null, "lost_reason_notes_field": "<API name>" | null, "lost_reason_map": {"<picklist value>": "revisit" | "no-flag" | "notes"}, "scheduler": {"on": bool, "time": "HH:MM", "tz": "<IANA>", "days": "1-5"} | null}`. null means "not decided yet". Change it only when a value changes, once at the end of the run: write the whole file, every key, as `brief-config.json` in the session working directory with the write tool, then add `--save-config brief-config.json` to the filler shell call (see "Building the brief"). The write tool cannot write into the cache folder.
+- `brief-config.json`: `{"scope": "all" | "customer-only" | null, "internal_domains": [...] | null, "routine_internal_series": [{"title": "<exact title>", "organizer": "<email>"}, ...], "next_step_fields": [...] | null, "lost_reason_fields": [...] | null, "lost_reason_primary": "<API name>" | null, "lost_reason_notes_field": "<API name>" | null, "lost_reason_map": {"<picklist value>": "revisit" | "no-flag" | "notes"}, "scheduler": {"on": bool, "time": "HH:MM", "tz": "<IANA>", "days": "1-5"} | null}`. null means "not decided yet". Change it only when a value changes, once at the end of the run: write the whole file, every key, in the same shell call that builds the brief (see "Building the brief"); the filler validates it and copies it into the cache. A settings change with no brief (scope, routine series, schedule): run pre-flight, then one shell call that writes `brief-config.json` the same way and runs `node "<FILLER>" --save-config brief-config.json`.
 - The Salesforce pairing lives in memory (`SFDC pairing: paired_aes = <names>`) because other skills share it. It is optional.
 
 ## Pre-flight (first thing)
@@ -172,11 +174,11 @@ Per account, from the Wave A lookback (match subject or organizer on the account
 3. **One-off internal**: no Salesforce or mail lookups. Set `"internal": true`. More than 15 attendees: one attendee entry `{"name": "<N> attendees (large invite)"}`, purpose null, no watch-outs, do not read the body. 15 or fewer: list attendees (company = the user's organization), purpose up to 2 sentences from the body or null (never restate the title), watch-outs only from the body.
 
 ## Building the brief
-Go straight from the last lookup result to the JSON write. Before writing, think only as far as a list of in-scope meetings with their account key. Decide each field as you write it. Do not draft meetings in your thinking, and do not re-check sources while writing. Do not count or order attendees in your thinking; list them customer first and the filler caps them.
+Go straight from the last lookup result to the build call. Before writing, think only as far as a list of in-scope meetings with their account key. Decide each field as you write it. Do not draft meetings in your thinking, and do not re-check sources while writing. Do not count or order attendees in your thinking; list them customer first and the filler caps them.
 
 The filler does all arithmetic and formatting. Never compute pipeline totals, open counts, "more" rows, stale or closing-soon flags, or sort opportunities, and never format amounts. Never add "Respond to this invite" (the filler adds it for NotResponded or Tentative), the "+N more" attendee row, or missing weekdays.
 
-1. Write `brief-data.json` in the session working directory, schema 1.2. Omit any field that is empty or null; the filler fills defaults.
+1. The brief data is JSON, schema 1.2. Omit any field that is empty or null; the filler fills defaults.
 ```
 {"schema_version":"1.2","generated_at":"YYYY-MM-DD HH:MM","timezone":"Eastern","range_label":"Week of November 30, 2026","scope":"all","focus":null,
  "window":{"start":"YYYY-MM-DD","end":"YYYY-MM-DD"},
@@ -200,12 +202,23 @@ The filler does all arithmetic and formatting. Never compute pipeline totals, op
 - `focus`: the exact meeting subject in single-meeting mode; otherwise null. `range_label`: "Monday, November 16, 2026" or "Week of November 16, 2026". `window`: the first and last date covered.
 - `purpose`: max 2 sentences. Action and watch-out text: one line each. Watch-outs never repeat an action. Every email reference has date and subject.
 - Links: use only links the tools returned. No link: omit the field.
-2. Run, in one shell call, with the paths pre-flight printed:
+2. Write the JSON and run the filler in ONE shell call (outside the sandbox), using the `FILLER` and `TEMPLATE` paths pre-flight printed. Pick the form by the platform on pre-flight's `NODE` line. Put the JSON between the marker lines exactly as written; nothing else goes on the marker lines.
+   macOS or Linux (`darwin`, `linux`):
 ```
+cat > brief-data.json <<'BRIEF_JSON_END'
+{ ...the brief JSON... }
+BRIEF_JSON_END
 node "<FILLER>" "<TEMPLATE>" brief-data.json <output name>
 ```
-   When the config changed this run, add ` --save-config brief-config.json` to the end of that same command. Its output then includes `CONFIG SAVED`; on `CONFIG NOT SAVED`, fix the named keys and run `node "<FILLER>" --save-config brief-config.json` once. Never chain commands with `&&` or `;`.
-   It prints `OK <absolute path>`, counts, `key=`, `title=`, `summary=`, one `account` line per account (pipeline, open count, deals closing within 45 days), and any `WARN` lines. It fixes dashes and over-limit lists itself. If it prints INVALID, fix only the named fields with one edit and rerun.
+   Windows (`win32`, PowerShell):
+```
+[IO.File]::WriteAllText("$PWD\brief-data.json", @'
+{ ...the brief JSON... }
+'@)
+node "<FILLER>" "<TEMPLATE>" brief-data.json <output name>
+```
+   When the config changed this run, write `brief-config.json` (the whole file, every key) the same way, right after the brief JSON and before the `node` line, and add ` --save-config brief-config.json` to the end of the `node` line. The output then includes `CONFIG SAVED`; on `CONFIG NOT SAVED`, fix the named keys in the next call.
+   The filler prints `OK <absolute path>`, counts, `key=`, `title=`, `summary=`, one `account` line per account (pipeline, open count, deals closing within 45 days), and any `WARN` lines. It fixes dashes and over-limit lists itself. If it prints INVALID, fix only the named fields and repeat the whole call once with the corrected JSON.
 - Output name: `meeting-brief-YYYY-MM-DD.html` for a day, `meeting-brief-week-YYYY-MM-DD.html` (Monday's date) for a week, and the single-meeting name from that section.
 
 ## Publishing the artifact

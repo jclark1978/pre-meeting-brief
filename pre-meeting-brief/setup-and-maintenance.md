@@ -1,4 +1,4 @@
-# Pre-Meeting Brief: setup and maintenance (v2.4.0)
+# Pre-Meeting Brief: setup and maintenance (v2.4.1)
 
 Load this file only when SKILL.md sends you here. Each section stands alone; follow only the section you were sent to.
 
