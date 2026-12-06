@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre-Meeting Brief</title>
+<!--
+  PRE-MEETING BRIEF TEMPLATE v2.0.2 (FortiAgent artifact ready)
+  DO NOT EDIT ANYTHING IN THIS FILE EXCEPT THE JSON INSIDE <script id="brief-data">.
+  The page renders entirely from that JSON. Same layout every run.
+  Artifact sandbox: no network calls, no storage, all data embedded. style/ files come from the
+  artifact's Fortinet brand style (tokens.css also loads Inter); every token has a fallback so a plain exported file still renders.
+-->
+<link rel="stylesheet" href="style/tokens.css">
+<style>
+:root{
+  --red:var(--ftnt-red,#DA291C);--black:var(--ftnt-black,#000000);--white:var(--ftnt-white,#FFFFFF);--light:var(--ftnt-light-grey,#F0F0F0);
+  --green:var(--ftnt-green,#3CB17E);--blue:var(--ftnt-blue,#307FE2);
+  --xdark:var(--ftnt-extra-dark-grey,#464646);--dark:var(--ftnt-dark-grey,#646464);--med:var(--ftnt-grey,#969696);--grey:var(--ftnt-silver-t3,#C8C8C8);
+  --red-t:#F8E4E2;--green-t:var(--ftnt-green-t1,#E4F4ED);--blue-t:var(--ftnt-blue-t1,#E6EFFB);--amber:#B26B00;--amber-t:#FFF1D6;
+}
+*{box-sizing:border-box}
+body{font-family:var(--font-sans,Arial);background:var(--white);color:var(--xdark);margin:0;font-size:15px;line-height:1.5}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+a.ext::after{content:" \2197";font-size:11px}
+.page{max-width:1040px;margin:0 auto;padding:32px 24px 72px}
+
+/* Header */
+.hdr{border-top:6px solid var(--red);padding-top:20px;margin-bottom:20px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.logo{display:block;width:140px;height:auto;margin:0 0 14px}
+.logo[hidden]{display:none}
+.fa{font:inherit;font-size:13px;font-weight:600;background:var(--red);color:var(--white);border:none;border-radius:0 8px 0 0;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.fa.busy{opacity:.55;cursor:default}
+.fa[hidden],.famsg[hidden]{display:none}
+.famsg{font-size:12px;color:var(--dark);margin:6px 0 0}
+.past{background:var(--amber-t);color:var(--amber);border-radius:0 14px 0 0;padding:10px 14px;font-size:13px;font-weight:600;margin:0 0 16px}
+.past[hidden]{display:none}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:0 0 6px}
+h1{font-size:28px;font-weight:700;color:var(--black);margin:0 0 4px;line-height:1.2}
+.sub{font-size:13px;color:var(--dark);margin:0}
+
+/* Day navigation */
+.nav{position:sticky;top:0;z-index:10;background:var(--white);border-bottom:2px solid var(--grey);display:flex;gap:4px;overflow-x:auto;padding-top:8px;margin-bottom:24px}
+.nav button{font:inherit;font-size:13px;font-weight:600;background:none;border:none;border-bottom:3px solid transparent;padding:8px 14px 10px;cursor:pointer;color:var(--dark);white-space:nowrap}
+.nav button:hover{color:var(--black)}
+.nav button.active{color:var(--black);border-bottom-color:var(--red)}
+.nav .cnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;font-size:11px;background:var(--light);color:var(--dark)}
+.nav button.active .cnt{background:var(--red);color:var(--white)}
+.nav .cnt.zero{opacity:.5}
+
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar h2{font-size:20px;margin:0;color:var(--black)}
+.tbtn{font:inherit;font-size:12px;font-weight:600;background:var(--light);border:none;border-radius:0 8px 0 0;padding:6px 12px;cursor:pointer;color:var(--xdark);margin-left:6px}
+.tbtn:hover{background:var(--grey)}
+
+.label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dark);margin:0 0 8px}
+
+/* Tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:6px}
+thead th{background:var(--light);color:var(--black);font-weight:700;text-align:left;padding:9px 12px;border-bottom:2px solid var(--grey);white-space:nowrap}
+tbody td{padding:8px 12px;border-bottom:1px solid var(--grey);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+.num{text-align:right;white-space:nowrap}
+.nw{white-space:nowrap}
+table.kv td:first-child{font-weight:600;color:var(--black);width:130px}
+tr.clickable{cursor:pointer}
+tr.clickable:hover td{background:var(--light)}
+/* Phones: wide tables scroll in their own frame with the first column pinned */
+.tw table{min-width:520px}
+.tw table.kv{min-width:0}
+.tw th:first-child,.tw td:first-child{position:sticky;left:0;background:var(--white);z-index:1}
+.tw thead th:first-child{background:var(--light)}
+
+/* Meeting card */
+details.mtg{border:1px solid var(--grey);border-left:6px solid var(--red);border-radius:0 14px 0 0;margin-bottom:20px;background:var(--white)}
+details.mtg>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+details.mtg>summary::-webkit-details-marker{display:none}
+details.mtg>summary::before{content:"\25B8";color:var(--red);font-size:14px;transition:transform .15s}
+details.mtg[open]>summary::before{transform:rotate(90deg)}
+.mt{font-weight:700;color:var(--red);white-space:nowrap;font-size:14px}
+.mn{font-size:18px;font-weight:700;color:var(--black);flex:1 1 300px}
+.mmeta{font-size:13px;color:var(--dark);width:100%;padding-left:22px}
+.mbody{padding:0 18px 18px 18px}
+.mtog{font:inherit;font-size:11px;font-weight:600;background:var(--light);border:none;border-radius:0 8px 0 0;padding:3px 10px;cursor:pointer;color:var(--xdark);white-space:nowrap}
+.mtog:hover{background:var(--grey)}
+
+/* Sub-sections */
+details.sec{border-top:1px solid var(--light);padding-top:4px;margin-top:4px}
+details.sec>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--black);padding:10px 0 8px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:" +";color:var(--red)}
+details.sec[open]>summary::after{content:" \2212"}
+details.sec>summary .sc{font-weight:600;color:var(--dark);letter-spacing:0;text-transform:none}
+
+.actions{background:var(--light);border-radius:0 14px 0 0;padding:14px 18px;margin:8px 0 6px}
+.actions ol{margin:0;padding-left:20px}
+.actions li{margin-bottom:5px}
+.actions .none{margin:0;font-weight:600;color:var(--green)}
+
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:3px;vertical-align:middle;white-space:nowrap}
+.b-stale{background:var(--red-t);color:var(--red)}
+.b-act{background:var(--blue-t);color:var(--blue)}
+.b-ok{background:var(--green-t);color:var(--green)}
+.b-soon{background:var(--amber-t);color:var(--amber)}
+.muted{color:var(--dark);font-size:13px}
+ul.tight{margin:4px 0;padding-left:20px}
+ul.tight li{margin-bottom:5px}
+.empty{background:var(--light);border-radius:0 14px 0 0;padding:20px;color:var(--dark);font-weight:600}
+.notbriefed{font-size:13px;color:var(--dark);margin:10px 0 24px}
+.foot{margin-top:40px;border-top:4px solid var(--red);padding-top:8px;font-size:12px;color:var(--med)}
+.day-head{font-size:18px;font-weight:700;color:var(--black);margin:28px 0 10px;border-bottom:2px solid var(--red);display:inline-block;padding-bottom:4px}
+
+@media print{
+  .nav,.toolbar .tbtns,.mtog,.fa,.famsg,.logo{display:none!important}
+  .page{padding:0;max-width:none}
+  .day{display:block!important;break-after:page}
+  details.mtg{break-inside:avoid}
+}
+@media (max-width:600px){
+  .page{padding:20px 16px 48px}
+  h1{font-size:22px}
+  .mn{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hdr">
+    <img class="logo" id="logo" src="style/logos/fortinet-logo-rgb-black-red.svg" alt="Fortinet" hidden>
+    <div class="hrow">
+      <div>
+        <p class="eyebrow">Pre-Meeting Brief</p>
+        <h1 id="title"></h1>
+        <p class="sub" id="subtitle"></p>
+      </div>
+      <div>
+        <button class="fa" id="refresh" type="button" hidden>Refresh this brief</button>
+        <p class="famsg" id="famsg" hidden></p>
+      </div>
+    </div>
+  </header>
+  <p class="past" id="past" hidden></p>
+  <nav class="nav" id="nav"></nav>
+  <main id="main"></main>
+  <p class="foot" id="foot"></p>
+</div>
+
+<!-- ===================== DATA: THE ONLY PART THE AGENT FILLS IN ===================== -->
+<script id="brief-data" type="application/json">
+{
+  "schema_version": "1.1",
+  "generated_at": "2026-01-02 17:00",
+  "timezone": "Eastern",
+  "range_label": "Monday, January 5, 2026",
+  "scope": "all",
+  "focus": null,
+  "days": [
+    {
+      "date": "2026-01-05",
+      "label": "Monday, Jan 5",
+      "internal_not_briefed": [
+        "<internal meeting title>"
+      ],
+      "meetings": [
+        {
+          "start": "10:30 AM",
+          "end": "11:00 AM",
+          "title": "<meeting title from the invite>",
+          "event_url": "https://outlook.office.com/calendar/item/SAMPLE",
+          "accounts": [
+            {
+              "name": "<Account Name>",
+              "url": "https://<your-org>.lightning.force.com/lightning/r/Account/001SAMPLE/view"
+            }
+          ],
+          "am": "<Account owner>",
+          "organizer": "<Organizer name> (<Company>)",
+          "location": "Microsoft Teams",
+          "location_url": null,
+          "my_rsvp": "Not responded",
+          "purpose": "<One or two sentences on what the meeting is for, taken from the invite and recent context.>",
+          "actions": [
+            {
+              "text": "Reply to <customer contact>: <what they asked> (<MM/DD>, no reply yet)",
+              "url": "https://outlook.office.com/mail/deeplink/read/SAMPLE"
+            },
+            {
+              "text": "Respond to this invite (currently Tentative)",
+              "url": "https://outlook.office.com/calendar/item/SAMPLE"
+            }
+          ],
+          "attendees": [
+            {
+              "name": "<Customer contact>",
+              "title": "<Title>",
+              "company": "<Account Name>",
+              "rsvp": "No response",
+              "url": null
+            },
+            {
+              "name": "<Colleague>",
+              "title": null,
+              "company": "<Your company>",
+              "rsvp": "Organizer",
+              "url": null
+            }
+          ],
+          "unmatched_attendees": [
+            {
+              "email": "someone@<partner-domain>",
+              "label": "possible partner, reseller, or prospect"
+            }
+          ],
+          "pipeline_total": "$250,000",
+          "opportunities_open": 3,
+          "opportunities": [
+            {
+              "name": "<Opportunity A>",
+              "url": "https://<your-org>.lightning.force.com/lightning/r/Opportunity/006SAMPLE1/view",
+              "stage": "<Stage>",
+              "amount": "$50,000",
+              "close_date": "2026-01-30",
+              "last_update": "2025-12-30",
+              "next_step": "<Next step text>",
+              "stale": false,
+              "closing_soon": true
+            },
+            {
+              "name": "<Opportunity B>",
+              "url": "https://<your-org>.lightning.force.com/lightning/r/Opportunity/006SAMPLE2/view",
+              "stage": "<Stage>",
+              "amount": "$200,000",
+              "close_date": "2026-06-15",
+              "last_update": "2025-09-01",
+              "next_step": "<Next step text>",
+              "stale": true,
+              "closing_soon": false
+            }
+          ],
+          "more_opportunities": {
+            "count": 1,
+            "amount": "$0",
+            "names": [
+              "<Opportunity C>"
+            ]
+          },
+          "emails": [
+            {
+              "date": "12/30",
+              "subject": "<Subject>",
+              "from": "<Customer contact>",
+              "summary": "<One-line summary>",
+              "url": "https://outlook.office.com/mail/deeplink/read/SAMPLE",
+              "awaiting_reply": true
+            }
+          ],
+          "prior_meetings": [
+            {
+              "date": "12/15",
+              "title": "<Prior meeting title>",
+              "url": null
+            }
+          ],
+          "cases": [
+            {
+              "number": "<Case number>",
+              "subject": "<Case subject>",
+              "status": "<Status>",
+              "url": null
+            }
+          ],
+          "watchouts": [
+            {
+              "label": "Closing within 45 days",
+              "text": "<Opportunity A> closes 01/30"
+            },
+            {
+              "label": "Revisit lost deal",
+              "text": "<Opportunity D>, lost 03/2024, $40,000. Reason recorded: \"<short quote>\". Why it may be live now: <one line>"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!-- ================================================================================ -->
+
+<script>
+(function(){
+  var data = JSON.parse(document.getElementById('brief-data').textContent);
+
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function link(text,url){ return url ? '<a class="ext" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(text)+'</a>' : esc(text); }
+  function val(s){ return (s==null||s==='') ? '<span class="muted">Not found</span>' : esc(s); }
+  function sec(title,count,inner,open){
+    var c = (count!=null) ? ' <span class="sc">('+count+')</span>' : '';
+    return '<details class="sec"><summary>'+esc(title)+c+'</summary>'+inner+'</details>';
+  }
+  function table(head,rows){
+    if(!rows.length) return '<p class="muted">None found</p>';
+    return '<div class="tw"><table><thead><tr>'+head.map(function(h){return '<th'+(h.n?' class="num"':'')+'>'+h.t+'</th>';}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+  }
+
+  function meetingHTML(m,i,dayIdx){
+    var acctNames = (m.accounts||[]).map(function(a){return link(a.name,a.url);}).join(', ');
+    var nAct = (m.actions||[]).length;
+    var badge = nAct ? '<span class="badge b-act">'+nAct+' action'+(nAct>1?'s':'')+'</span>' : '<span class="badge b-ok">Ready</span>';
+    var h = '<details class="mtg" id="m-'+dayIdx+'-'+i+'"><summary>'
+      + '<span class="mt">'+esc(m.start)+' - '+esc(m.end)+'</span>'
+      + '<span class="mn">'+esc(m.title)+'</span>'+badge+'<button class="mtog" type="button" data-m="toggle">Expand all</button>'
+      + '<span class="mmeta">'+acctNames+(m.pipeline_total?' · Pipeline '+esc(m.pipeline_total):'')+(m.event_url?' · '+link('Open in Outlook',m.event_url):'')+'</span>'
+      + '</summary><div class="mbody">';
+
+    // Before this meeting (always open)
+    h += '<p class="label" style="margin-top:4px">Before This Meeting</p><div class="actions">'
+      + (nAct ? '<ol>'+m.actions.map(function(a){return '<li>'+link(a.text,a.url)+'</li>';}).join('')+'</ol>' : '<p class="none">Nothing outstanding.</p>')
+      + '</div>';
+
+    // Purpose
+    h += sec('Purpose',null,'<p style="margin:0 0 8px">'+val(m.purpose)+'</p>',true);
+
+    // Details
+    h += sec('Meeting Details',null,'<div class="tw"><table class="kv"><tbody>'
+      + '<tr><td>Account</td><td>'+(acctNames||val(null))+'</td></tr>'
+      + '<tr><td>AM</td><td>'+val(m.am)+'</td></tr>'
+      + '<tr><td>Organizer</td><td>'+val(m.organizer)+'</td></tr>'
+      + '<tr><td>Location</td><td>'+(m.location?link(m.location,m.location_url):val(null))+'</td></tr>'
+      + '<tr><td>My RSVP</td><td>'+val(m.my_rsvp)+'</td></tr>'
+      + '</tbody></table></div>',false);
+
+    // Attendees
+    var att = (m.attendees||[]).map(function(a){return '<tr><td>'+link(a.name,a.url)+'</td><td>'+val(a.title)+'</td><td>'+val(a.company)+'</td><td>'+val(a.rsvp)+'</td></tr>';});
+    var un = (m.unmatched_attendees||[]).length ? '<p class="muted">Unmatched: '+m.unmatched_attendees.map(function(u){return esc(u.email)+' ('+esc(u.label)+')';}).join(', ')+'</p>' : '';
+    h += sec('Attendees',att.length,table([{t:'Name'},{t:'Title'},{t:'Company'},{t:'RSVP'}],att)+un,false);
+
+    // Opportunities
+    var opps = (m.opportunities||[]).map(function(o){
+      var flags = (o.closing_soon?' <span class="badge b-soon">Closing soon</span>':'')+(o.stale?' <span class="badge b-stale">Stale</span>':'');
+      return '<tr><td>'+link(o.name,o.url)+flags+'</td><td>'+val(o.stage)+'</td><td class="num">'+val(o.amount)+'</td><td class="nw">'+val(o.close_date)+'</td><td class="nw">'+val(o.last_update)+'</td><td>'+val(o.next_step)+'</td></tr>';
+    });
+    var more = m.more_opportunities && m.more_opportunities.count ? '<p class="muted">+'+m.more_opportunities.count+' more, '+esc(m.more_opportunities.amount)+': '+(m.more_opportunities.names||[]).map(esc).join(', ')+'</p>' : '';
+    var oc = m.opportunities_open!=null ? m.opportunities_open+' open'+(m.pipeline_total?', '+m.pipeline_total:'') : opps.length;
+    h += sec('Open Opportunities',oc,table([{t:'Opportunity'},{t:'Stage'},{t:'Amount',n:1},{t:'Close'},{t:'Updated'},{t:'Next Step'}],opps)+more,true);
+
+    // Email
+    var em = (m.emails||[]).map(function(e){
+      return '<tr><td class="nw">'+esc(e.date)+'</td><td>'+link(e.subject,e.url)+(e.awaiting_reply?' <span class="badge b-act">Awaiting reply</span>':'')+'</td><td>'+val(e.from)+'</td><td>'+val(e.summary)+'</td></tr>';
+    });
+    h += sec('Recent Email',em.length,table([{t:'Date'},{t:'Subject'},{t:'From'},{t:'Summary'}],em),false);
+
+    // Prior meetings
+    var pm = (m.prior_meetings||[]);
+    h += sec('Prior Meetings',pm.length, pm.length ? '<ul class="tight">'+pm.map(function(p){return '<li>'+esc(p.date)+' '+link(p.title,p.url)+'</li>';}).join('')+'</ul>' : '<p class="muted">None found</p>',false);
+
+    // Cases
+    var cs = (m.cases||[]).map(function(c){return '<tr><td>'+link(c.number,c.url)+'</td><td>'+val(c.subject)+'</td><td>'+val(c.status)+'</td></tr>';});
+    h += sec('Open Cases',cs.length,table([{t:'Case'},{t:'Subject'},{t:'Status'}],cs),false);
+
+    // Watch-outs
+    var wo = (m.watchouts||[]);
+    h += sec('Watch-outs',wo.length, wo.length ? '<ul class="tight">'+wo.map(function(w){return '<li>'+(w.label?'<strong>'+esc(w.label)+':</strong> ':'')+esc(w.text)+'</li>';}).join('')+'</ul>' : '<p class="muted">None</p>',true);
+
+    return h + '</div></details>';
+  }
+
+  function glanceRows(days){
+    var rows=[];
+    days.forEach(function(d,di){
+      (d.meetings||[]).forEach(function(m,mi){
+        var n=(m.actions||[]).length;
+        rows.push('<tr class="clickable" data-day="'+di+'" data-m="'+mi+'">'
+          +(days.length>1?'<td class="nw">'+esc(d.label)+'</td>':'')
+          +'<td class="nw">'+esc(m.start)+'</td><td>'+esc(m.title)+'</td><td>'+(m.accounts||[]).map(function(a){return esc(a.name);}).join(', ')+'</td>'
+          +'<td class="num">'+val(m.pipeline_total)+'</td><td class="num">'+(n?'<span class="badge b-act">'+n+'</span>':'<span class="badge b-ok">0</span>')+'</td></tr>');
+      });
+    });
+    return rows;
+  }
+  function glanceHead(multi){
+    var h=[]; if(multi) h.push({t:'Day'});
+    return h.concat([{t:'Time'},{t:'Meeting'},{t:'Account'},{t:'Pipeline',n:1},{t:'Actions',n:1}]);
+  }
+
+  function dayHTML(d,di){
+    var ms = d.meetings||[];
+    var h = '<div class="toolbar"><h2>'+esc(d.label)+'</h2><span class="tbtns"><button class="tbtn" data-x="open">Expand all</button><button class="tbtn" data-x="close">Collapse all</button></span></div>';
+    if(!ms.length){
+      h += '<div class="empty">'+(customerOnly?'No customer meetings.':'No meetings.')+'</div>';
+    } else if(!focus){
+      h += '<p class="label">At a Glance</p>'+table(glanceHead(false),glanceRows([d]).map(function(r){return r.replace('data-day="0"','data-day="'+di+'"');}));
+    }
+    if((d.internal_not_briefed||[]).length) h += '<p class="notbriefed">Internal, not briefed ('+d.internal_not_briefed.length+'): '+d.internal_not_briefed.map(esc).join('; ')+'</p>';
+    h += ms.map(function(m,i){return meetingHTML(m,i,di);}).join('');
+    return '<section class="day" id="day-'+di+'" style="display:none">'+h+'</section>';
+  }
+
+  function weekHTML(days){
+    var total=0, acts=0;
+    days.forEach(function(d){(d.meetings||[]).forEach(function(m){total++;acts+=(m.actions||[]).length;});});
+    var h='<div class="toolbar"><h2>Week Overview</h2></div>'
+      +'<p class="muted" style="margin-top:-6px">'+total+(customerOnly?' customer meeting':' meeting')+(total===1?'':'s')+' · '+acts+' open action'+(acts===1?'':'s')+'</p>';
+    h+=table(glanceHead(true),glanceRows(days));
+    // All actions across the week
+    var all=[];
+    days.forEach(function(d){(d.meetings||[]).forEach(function(m){(m.actions||[]).forEach(function(a){all.push('<li><strong>'+esc(d.label)+', '+esc(m.start)+':</strong> '+link(a.text,a.url)+'</li>');});});});
+    h+='<p class="label" style="margin-top:20px">All Actions This Week</p><div class="actions">'+(all.length?'<ol>'+all.join('')+'</ol>':'<p class="none">Nothing outstanding.</p>')+'</div>';
+    return '<section class="day" id="day-week" style="display:none">'+h+'</section>';
+  }
+
+  // Build page
+  var days = data.days||[];
+  var customerOnly = data.scope==='customer-only';
+  var multi = days.length>1;
+  var focus = data.focus ? String(data.focus) : '';
+  var heading = 'Meeting Brief: '+(focus||data.range_label||'');
+  document.getElementById('title').textContent = heading;
+  document.getElementById('subtitle').textContent = (focus&&data.range_label?data.range_label+'. ':'')+'All times '+(data.timezone||'local')+'. '+(customerOnly?'Customer meetings only. ':'')+'Read-only view from Outlook calendar, Outlook email, and Salesforce.';
+  document.title = heading;
+  document.getElementById('foot').textContent = 'Pre-Meeting Brief · Template v2.0.2 · Generated '+(data.generated_at||'');
+
+  var main = document.getElementById('main'), nav = document.getElementById('nav');
+  var html = multi ? weekHTML(days) : '';
+  days.forEach(function(d,i){ html += dayHTML(d,i); });
+  main.innerHTML = html;
+
+  if(multi){
+    var nb = '<button data-t="week">Week</button>';
+    days.forEach(function(d,i){
+      var n=(d.meetings||[]).length;
+      nb += '<button data-t="'+i+'">'+esc(d.label)+'<span class="cnt'+(n?'':' zero')+'">'+n+'</span></button>';
+    });
+    nav.innerHTML = nb;
+  } else { nav.style.display='none'; }
+
+  function show(t){
+    Array.prototype.forEach.call(document.querySelectorAll('.day'),function(s){s.style.display='none';});
+    var el = document.getElementById(t==='week'?'day-week':'day-'+t);
+    if(el) el.style.display='block';
+    Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('active',b.getAttribute('data-t')===String(t));});
+    try{ history.replaceState(null,'','#'+(t==='week'?'week':(days[t]&&days[t].date))); }catch(e){}
+  }
+
+  // Default view: hash, then today, then week (multi) or first day
+  var start = multi ? 'week' : 0, hash = (location.hash||'').slice(1);
+  var today = new Date(); var iso = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  days.forEach(function(d,i){ if(d.date===hash) start=i; else if(!hash && d.date===iso) start=i; });
+  if(hash==='week' && multi) start='week';
+  show(start);
+  // Single-meeting brief: open the meeting and every section, since it is the only thing on the page
+  if(focus) Array.prototype.forEach.call(main.querySelectorAll('details'),function(d){d.open=true;});
+
+  nav.addEventListener('click',function(e){var b=e.target.closest('button'); if(b) {show(b.getAttribute('data-t')==='week'?'week':+b.getAttribute('data-t')); window.scrollTo(0,0);}});
+  main.addEventListener('click',function(e){
+    var t=e.target.closest('[data-m="toggle"]');
+    if(t){ e.preventDefault(); e.stopPropagation(); var mt=t.closest('details.mtg'); var secs=mt.querySelectorAll('details.sec'); var allOpen=mt.open&&Array.prototype.every.call(secs,function(d){return d.open;}); var open=!allOpen; Array.prototype.forEach.call(secs,function(d){d.open=open;}); mt.open=open; syncLabels(); return; }
+    var x=e.target.closest('[data-x]');
+    if(x){ var sec=x.closest('.day'); Array.prototype.forEach.call(sec.querySelectorAll('details'),function(d){d.open=x.getAttribute('data-x')==='open';}); syncLabels(); return; }
+    if(e.target.closest('a')) return;
+    var r=e.target.closest('tr.clickable');
+    if(r){ var di=+r.getAttribute('data-day'), mi=+r.getAttribute('data-m'); show(di); var m=document.getElementById('m-'+di+'-'+mi); if(m){m.open=true; m.scrollIntoView({behavior:'smooth'});} }
+  });
+  function syncLabels(){ Array.prototype.forEach.call(document.querySelectorAll('details.mtg'),function(mt){ var b=mt.querySelector('.mtog'); if(!b) return; var secs=mt.querySelectorAll('details.sec'); var allOpen=mt.open&&Array.prototype.every.call(secs,function(d){return d.open;}); b.textContent=allOpen?'Collapse all':'Expand all'; }); }
+  document.addEventListener('toggle',function(){ syncLabels(); },true);
+  window.addEventListener('beforeprint',function(){ Array.prototype.forEach.call(document.querySelectorAll('details'),function(d){d.open=true;}); });
+
+  // Past window banner (an old version or a library copy should not look current)
+  var dates = days.map(function(d){return d.date;}).sort();
+  var first = dates[0]||'', last = dates[dates.length-1]||'';
+  if(last && iso > last){ var pb=document.getElementById('past'); pb.textContent='This brief covers a past window. Generated '+(data.generated_at||'')+'.'; pb.hidden=false; }
+
+  // Logo: shown only when the artifact's brand files are present, so a plain exported file shows no broken image
+  var logo = document.getElementById('logo');
+  function showLogo(){ if(logo.naturalWidth) logo.hidden=false; }
+  if(logo.complete) showLogo(); else logo.addEventListener('load',showLogo);
+
+  // Refresh button: shown only inside FortiAgent, in a view that can send to the chat
+  var btn = document.getElementById('refresh'), msg = document.getElementById('famsg');
+  var req = 'Refresh my pre-meeting brief'+(data.focus?' for "'+data.focus+'"':'')+' for '+(data.range_label||first)
+    +' (window '+first+(last!==first?' to '+last:'')+', scope '+(data.scope||'all')+').';
+  try{
+    var fa = window.fortiagent;
+    if(fa && typeof fa.canSendMessage==='function' && typeof fa.sendMessage==='function'){
+      Promise.resolve(fa.canSendMessage()).then(function(ok){ if(ok) btn.hidden=false; }).catch(function(){});
+      var busy=false;
+      btn.addEventListener('click',function(){
+        if(busy) return; busy=true; btn.classList.add('busy');
+        Promise.resolve(fa.sendMessage(req)).then(function(){
+          msg.textContent='Sent to FortiAgent. This page updates when the new version is saved.'; msg.hidden=false;
+        }).catch(function(){
+          msg.textContent='Could not send. Ask FortiAgent: '+req; msg.hidden=false;
+        });
+        setTimeout(function(){ busy=false; btn.classList.remove('busy'); },6000);
+      });
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
